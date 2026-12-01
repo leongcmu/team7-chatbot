@@ -19,7 +19,7 @@ export function createFastApiAdapter(baseUrl: string): MessageAdapter {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          message: message.text,
+          message: request.action === "explore" ? "What is Eduling?" : message.text,
           session_id: request.sessionId,
         }),
         signal,

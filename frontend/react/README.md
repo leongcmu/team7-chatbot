@@ -24,6 +24,32 @@ Start FastAPI using the [repository setup](../../README.md#run-locally-python-31
 - `apps/playground`: independent widget test surface only.
 - `dist/index.js`, `dist/index.d.ts`, `dist/chatbot.css`: ESM, public type declarations, CSS with bundled fonts. SVG icons are bundled as data URLs. No remote font or asset requests.
 
+## Embed on Wix
+
+From `frontend/react`, build with `corepack pnpm -r build`. Publish
+`apps/playground/dist/embed/eduling-chatbot.js` on an HTTPS static host and
+deploy FastAPI at an HTTPS API base URL. Set FastAPI's `ALLOWED_ORIGINS`
+to include the exact published Wix site origin. Configure the Gemini key
+on the API host.
+
+In the Wix dashboard, open **Settings → Custom Code**, add the snippet
+below at **Body – end**, and select the pages where the chat should appear.
+Use a published Wix site with a connected domain. Replace both example
+URLs with your deployed URLs. The script mounts the closed launcher in the
+bottom-right corner and loads styles within the widget's shadow root.
+
+```html
+<script
+  defer
+  src="https://assets.example.com/eduling-chatbot.js"
+  data-api-base-url="https://api.example.com"
+></script>
+```
+
+On the published site, check that the launcher opens and closes, submit a
+message, and open the download links. Repeat on mobile. If requests are
+blocked, check the site's exact origin against `ALLOWED_ORIGINS`.
+
 ## Integrate into a React host
 
 For a host in this workspace, add `"@eduling/chatbot": "workspace:*"`. For a separate repository, build and pack:

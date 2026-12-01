@@ -168,7 +168,14 @@ describe("Phase 1 widget", () => {
       return body.session_id;
     }
 
-    const first = await send("What courses do you offer?");
+    fireEvent.click(screen.getByRole("button", { name: /Explore Eduling/ }));
+    await screen.findByText("Here are some options.");
+    const [url, init] = fetch.mock.calls.at(-1)!;
+    expect(url).toBe("/api/chat");
+    expect(init?.method).toBe("POST");
+    const { message, session_id: first } = JSON.parse(String(init?.body));
+    expect(message).toBe("What is Eduling?");
+    expect(screen.getByText("Explore Eduling", { selector: "p" })).toBeDefined();
     expect(first).toMatch(/^[A-Za-z0-9_-]{12,128}$/);
     expect(screen.getByText("Here are some options.")).toBeDefined();
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
