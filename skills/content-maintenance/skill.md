@@ -1,5 +1,7 @@
 # Eduling content-maintenance workflow
 
+<!-- Reusable skill for safe, client-approved content maintenance. -->
+
 ## Purpose
 Help a maintainer update public Eduling FAQ, course, blog and commercial records safely.
 

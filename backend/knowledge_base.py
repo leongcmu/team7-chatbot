@@ -20,6 +20,7 @@ def commercial() -> dict:
     return json.loads((ROOT/'data'/'commercial.json').read_text(encoding='utf-8'))
 
 def approved(record: dict) -> bool:
+    # Only reviewed records may support client-facing answers.
     # Original notebook also used approved_with_note; exclude it until reviewed.
     return record.get('status', record.get('approval_status')) == 'approved'
 

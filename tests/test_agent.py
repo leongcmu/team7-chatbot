@@ -221,16 +221,24 @@ def test_model_failure_has_distinct_internal_reason(monkeypatch,caplog):
 
 
 def test_unsupported_course_claim_is_rejected(monkeypatch):
+    # STEP 1: This is the only approved evidence available to the agent.
+    # It confirms IELTS and TOEFL courses, but says nothing about GRE.
     approved_ielts=[{
         'id':'tests_ielts_toefl', 'kind':'faq', 'score':0.9,
         'title':'IELTS and TOEFL', 'content':'IELTS speaking and writing courses and a TOEFL Speaking course.',
         'url':'https://www.eduling.ai/post/course-catalog-in-eduling-speak', 'status':'approved',
     }]
+
+    # STEP 2: Simulate a hallucination: the model claims a GRE course exists even
+    # though that claim is not supported by the approved evidence above.
     fake=FakeAgent([_tool_message(approved_ielts), AIMessage(content='Eduling offers a GRE preparation course.')])
     monkeypatch.setattr(agent,'get_agent',lambda:fake)
 
+    # STEP 3: Run the normal chat pipeline. The backend—not the model—makes the
+    # final decision about whether the generated answer is safe to display.
     result=agent.chat('Do you offer GRE preparation?','visitor_test_456')
 
+    # STEP 4: The unsupported claim is discarded and replaced with a safe fallback.
     assert result['status']=='fallback'
     assert 'could not verify' in result['answer'].lower()
 

@@ -73,6 +73,7 @@ class ReasonCode:
 
 @lru_cache
 def get_agent():
+    # A pretrained Gemini model performs reasoning and tool selection.
     settings=get_settings()
     if not settings.gemini_api_key:
         raise RuntimeError('GEMINI_API_KEY is not configured')
@@ -214,6 +215,7 @@ def _approved_recovery_answer(evidence: list[dict]) -> str:
 
 def chat(message: str, session_id: str) -> dict:
     """Run the guarded agent and assemble a frontend-safe result."""
+    # Retrieve evidence, run the tool-calling agent, validate, then act.
     started=perf_counter()
     settings=get_settings()
     pre_retrieval_status='not_started'
@@ -263,6 +265,9 @@ def chat(message: str, session_id: str) -> dict:
                     'actions':select_actions(message),'related_articles':[]}
         # Support-only replies are permitted; product claims require retrieved evidence.
         support_only='get_support_route' in used and not re.search(r'\b(course|premium|price|feature)\b',answer,re.I)
+
+        # CODE DEMO: Treat the model's answer as a proposal, not as the source of truth.
+        # Each check compares a different type of claim with backend-approved evidence.
         problems=answer_checks(answer)
         problems+=availability_claim_checks(answer,availability)
         problems+=commercial_claim_checks(answer,evidence)
@@ -287,6 +292,8 @@ def chat(message: str, session_id: str) -> dict:
                 answer=recovered
                 problems=[]
         if problems:
+            # At least one claim could not be verified, so the generated prose never
+            # reaches the visitor. Return a controlled response with no invented facts.
             unique_problems=list(dict.fromkeys(problems))
             reason=(ReasonCode.NO_EVIDENCE
                     if unique_problems==['no_evidence'] else ReasonCode.VALIDATION_FAILURE)

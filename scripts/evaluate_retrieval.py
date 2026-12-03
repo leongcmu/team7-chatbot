@@ -1,4 +1,4 @@
-"""Evaluate the 13 knowledge-base questions plus three rewordings each."""
+"""Evaluate retrieval on 52 labeled prompts: 13 questions and three rewordings each."""
 import argparse
 import json
 from pathlib import Path
@@ -25,6 +25,7 @@ def approved_ids(record_ids: list[str]) -> list[str]:
 
 
 def main():
+    # Compare semantic retrieval with a reproducible lexical baseline.
     parser=argparse.ArgumentParser()
     parser.add_argument('--lexical',action='store_true',help='Run the old spelling baseline')
     parser.add_argument('--output',type=Path,help='Optionally write the complete JSON report')
