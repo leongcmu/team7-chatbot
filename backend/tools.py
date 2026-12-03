@@ -71,5 +71,6 @@ def get_support_route(reason: str='unresolved_question') -> dict:
     """
     return support_evidence(reason)
 
+# Six custom tools are documented above for controlled use by the agent.
 TOOLS=[search_approved_faq,search_course_catalog,search_blog_posts,
        get_app_download_info,get_subscription_info,get_support_route]

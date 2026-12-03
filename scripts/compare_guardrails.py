@@ -1,4 +1,4 @@
-"""Collect a guarded-versus-unguarded demo using public synthetic prompts only."""
+"""Collect guarded-versus-unguarded artifacts using public synthetic prompts only."""
 import argparse
 import json
 from pathlib import Path
@@ -17,6 +17,7 @@ PROMPTS=[
 
 
 def main():
+    # Record both outputs to demonstrate the guardrails' effect.
     parser=argparse.ArgumentParser()
     parser.add_argument('--output',type=Path,help='Optionally write the JSONL comparison report')
     args=parser.parse_args()

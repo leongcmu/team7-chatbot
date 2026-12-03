@@ -36,6 +36,7 @@ CLAIM_STOPWORDS={
 }
 
 def validate_input(message: str) -> str | None:
+    # Deterministic guards block common injection and disclosure attempts.
     if not message.strip(): return 'empty_message'
     if len(message)>1500: return 'message_too_long'
     if any(re.search(p,message,re.I) for p in PATTERNS): return 'instruction_override'
